@@ -96,10 +96,14 @@ Then my name in the meeting should be "Hana K."
 
 ## Traps found on a real site
 
-- The toolbar slides away while the mouse rests; the pack's steps move the mouse over the meeting first. webship-js's
-  own `I press "…"` does not: use the pack's steps for the toolbar.
+- The toolbar slides away a few seconds after the mouse last moved; the pack's steps move the mouse over the meeting
+  and press a toolbar control by keyboard, wherever the toolbar is. webship-js's own `I press "…"` does neither: use
+  the pack's steps for the toolbar.
 - A participant's row shows its buttons only while the mouse is over it; the pack's steps hover the row first.
-- A host becomes the moderator a moment after joining; the security options draw the lobby then.
+- A host becomes the moderator a moment after joining; the pack's host steps wait for it.
+- A participant's "Mute" shows once the person's microphone has reached the meeting.
+- After every scenario the pack closes an open dialog and leaves each meeting, so the next scenario finds the room
+  empty: two scenarios in one room one after the other are fine.
 - A guest who joins a meeting whose lobby is on asks to join; one whose meeting has a password is asked for it.
 - The name of a meeting shows on the screen before it, and in the meeting while others are in it.
 - The meeting app logs its own connection steps at the error level: the pack's `javascript.ignore` names them.
