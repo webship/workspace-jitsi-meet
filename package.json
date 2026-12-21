@@ -1,0 +1,110 @@
+{
+  "name": "@webship.co/workspace-jitsi-meet",
+  "version": "1.0.0",
+  "description": "Jitsi Meet for Webship Workspace: the builder (`cmd-jitsi-meet-project.sh`, the video meeting server from its official images in a project of its own: the web app, the XMPP server, the focus and the video bridge, hosts who sign in and guests who join with a name, no STUN server or third-party request; with --install the test settings of the step pack, with --add-users the hosts) and the CLI tool that reads its state, the meetings it holds, its hosts, a service's log and what it holds, in every sites folder, the Jitsi Meet step pack wired into the testing setup (fake camera and microphone included), and its AI items in their folders: two agents, a skill, a command and two prompts.",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "license": "ISC",
+  "funding": {
+    "type": "individual",
+    "url": "https://webship.co/sponsor"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webship/workspace-jitsi-meet.git"
+  },
+  "files": [
+    "dist/src",
+    "ai",
+    "commands",
+    "features",
+    "scripts",
+    "testing",
+    "README.md",
+    "i18n"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "i18n": "node ${WORKSPACE_APP:-node_modules/@webship.co/workspace/core/workspace-app}/i18n-extract.mts --dir ."
+  },
+  "workspacePlugin": {
+    "name": "jitsi-meet",
+    "label": "Jitsi Meet",
+    "summary": "A builder for the Jitsi Meet video meeting server (official images, hosts who sign in, the test settings of its step pack), and its tools",
+    "needs": [
+      [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "ai-agents",
+      "ai-skills",
+      "ai-commands",
+      "ai-prompts"
+    ],
+    "commands": {
+      "types": [
+        "sites"
+      ],
+      "workspaces": [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "files": [
+        "commands/cmd-jitsi-meet-project.sh",
+        "commands/cmd-tools-jitsi-meet-cli.sh"
+      ]
+    },
+    "scripts": {
+      "functions": [
+        "scripts/functions/fun-jitsi-meet.sh"
+      ],
+      "args": [
+        "scripts/args/arg-jitsi-meet.sh",
+        "scripts/args/arg-jitsi-meet-cli.sh"
+      ],
+      "machine": [
+        "testing/site.feature"
+      ]
+    },
+    "ai": {
+      "agents": [
+        "ai/agents/jitsi-meet-site-builder.md",
+        "ai/agents/jitsi-meet-tester.md"
+      ],
+      "skills": [
+        "ai/skills/jitsi-meet-scenarios"
+      ],
+      "commands": [
+        "ai/commands/jitsi-meet-test.md"
+      ],
+      "prompts": [
+        "ai/prompts/jitsi-meet-build-and-test.md",
+        "ai/prompts/jitsi-meet-scenarios-for-an-area.md"
+      ]
+    },
+    "features": [
+      "features/jitsi-meet.feature"
+    ],
+    "translations": {
+      "ar": "i18n/ar.json"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@webship.co/workspace-plugin-api": "^1.0.16",
+    "typescript": "^5.9.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
