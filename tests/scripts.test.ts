@@ -83,7 +83,7 @@ function bash(script: string, env: Record<string, string> = {}) {
 test('the core\'s user tools: the hosts host and cohost, made and removed in the XMPP server, the password never on a command line', () => {
   const p = project('jitsi-meet');
   const log = path.join(p.root, 'ddev.log');
-  const r = bash(`cd "${p.dir}" ; distribution_name=jitsi-meet ; set_\${distribution_name}_users ; echo "users=\${users[*]}" ; add_\${distribution_name}_users ; cancel_\${distribution_name}_users`, { WORKSPACE_ROOT: p.root, WORKSPACE_SCRIPTS: p.scripts, doc_name: 'dev', PROJECT_NAME: 'site1', DDEV_LOG: log, JITSI_MEET_HOST_PASSWORD: 'a-secret-of-the-test' });
+  const r = bash(`cd "${p.root}" ; distribution_name=jitsi-meet ; set_\${distribution_name}_users ; echo "users=\${users[*]}" ; add_\${distribution_name}_users ; cancel_\${distribution_name}_users`, { WORKSPACE_ROOT: p.root, WORKSPACE_SCRIPTS: p.scripts, doc_name: 'dev', PROJECT_NAME: 'site1', DDEV_LOG: log, JITSI_MEET_HOST_PASSWORD: 'a-secret-of-the-test' });
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.match(r.stdout, /^users=host cohost$/m);
   const ran = fs.readFileSync(log, 'utf8');
@@ -91,6 +91,7 @@ test('the core\'s user tools: the hosts host and cohost, made and removed in the
   assert.match(ran, /shell user delete cohost@meet\.jitsi/);
   assert.doesNotMatch(ran, /a-secret-of-the-test/, 'the password is on no command line');
   assert.ok(!fs.existsSync(path.join(p.dir, '.ddev', '.host-password')), 'the password file is gone');
+  assert.match(r.stdout, /the host host could not be made/, 'the tools ran in the project, from the sites folder\'s parent');
 });
 
 test('the builder refuses a bad name before it changes anything', () => {

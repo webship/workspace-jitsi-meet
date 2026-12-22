@@ -50,34 +50,47 @@ function jitsi_meet_accounts() {
   jitsi_meet_prosodyctl "shell user list ${JITSI_MEET_DOMAIN}" 2>/dev/null | grep '@' | sort ;
 }
 
+# The core's user tools call these from the sites folder or from the project: the work runs in the project's folder
+# (a subshell, so the caller's folder stays).
+function jitsi_meet_go_project() {
+  [ -f .ddev/config.jitsi-meet.yaml ] && return 0 ;
+  jitsi_meet_enter_project ;
+}
+
 function add_jitsi_meet_users() {
-  local user password="${JITSI_MEET_HOST_PASSWORD:-meeting-host-1234}" ;
-  set_jitsi_meet_users ;
-  for user in "${users[@]}" ; do
-    if jitsi_meet_accounts | grep -qx "${user}@${JITSI_MEET_DOMAIN}" ; then
-      echo "  the host ${user} is there already" ;
-    else
-      # The password goes through a file of the project that the container reads and deletes: never on a command line.
-      ( umask 077 ; printf '%s' "${password}" > .ddev/.host-password ) ;
-      ddev exec -s meetxmpp "prosodyctl --config /run/prosody/config/prosody.cfg.lua shell user create ${user}@${JITSI_MEET_DOMAIN} \"\$(cat /mnt/ddev_config/.host-password)\"" < /dev/null > /dev/null 2>&1 ;
-      rm -f .ddev/.host-password ;
+  (
+    local user password="${JITSI_MEET_HOST_PASSWORD:-meeting-host-1234}" ;
+    jitsi_meet_go_project || exit 1 ;
+    set_jitsi_meet_users ;
+    for user in "${users[@]}" ; do
       if jitsi_meet_accounts | grep -qx "${user}@${JITSI_MEET_DOMAIN}" ; then
-        echo "  the host ${user} can sign in" ;
+        echo "  the host ${user} is there already" ;
       else
-        echo "  the host ${user} could not be made" ;
+        # The password goes through a file of the project that the container reads: never on a command line.
+        ( umask 077 ; printf '%s' "${password}" > .ddev/.host-password ) ;
+        ddev exec -s meetxmpp "prosodyctl --config /run/prosody/config/prosody.cfg.lua shell user create ${user}@${JITSI_MEET_DOMAIN} \"\$(cat /mnt/ddev_config/.host-password)\"" < /dev/null > /dev/null 2>&1 ;
+        rm -f .ddev/.host-password ;
+        if jitsi_meet_accounts | grep -qx "${user}@${JITSI_MEET_DOMAIN}" ; then
+          echo "  the host ${user} can sign in" ;
+        else
+          echo "  the host ${user} could not be made" ;
+        fi
       fi
-    fi
-  done
+    done
+  )
 }
 function add_jitsi-meet_users() { add_jitsi_meet_users "$@" ; }
 
 function cancel_jitsi_meet_users() {
-  local user ;
-  set_jitsi_meet_users ;
-  for user in "${users[@]}" ; do
-    jitsi_meet_prosodyctl "shell user delete ${user}@${JITSI_MEET_DOMAIN}" > /dev/null 2>&1 \
-      && echo "  the host ${user} is removed" ;
-  done
+  (
+    local user ;
+    jitsi_meet_go_project || exit 1 ;
+    set_jitsi_meet_users ;
+    for user in "${users[@]}" ; do
+      jitsi_meet_prosodyctl "shell user delete ${user}@${JITSI_MEET_DOMAIN}" > /dev/null 2>&1 \
+        && echo "  the host ${user} is removed" ;
+    done
+  )
 }
 function cancel_jitsi-meet_users() { cancel_jitsi_meet_users "$@" ; }
 
