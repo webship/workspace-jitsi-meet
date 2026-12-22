@@ -1,0 +1,9 @@
+{
+  "--install --add-users` from a sites folder (dev, test, sandboxes, demos):": "--install --add-users` من مجلد مواقع (dev وtest وsandboxes وdemos):",
+  ".ddev.site to the web app; four more services from the official images (ghcr.io/jitsi web, prosody, jicofo, jvb) at a pinned release.": ".ddev.site إلى تطبيق الويب؛ وأربع خدمات أخرى من الصور الرسمية (ghcr.io/jitsi web وprosody وjicofo وjvb) بإصدار مثبّت.",
+  "`bash cmd-jitsi-meet-project.sh": "`bash cmd-jitsi-meet-project.sh",
+  "`bash cmd-tools-jitsi-meet-cli.sh": "`bash cmd-tools-jitsi-meet-cli.sh",
+  "`bash cmd-tools-testing.sh": "`bash cmd-tools-testing.sh",
+  "Jitsi Meet": "Jitsi Meet",
+  "A builder for the Jitsi Meet video meeting server (official images, hosts who sign in, the test settings of its step pack), and its tools": "منشئ لخادم الاجتماعات المرئية Jitsi Meet (الصور الرسمية، ومضيفون يسجّلون الدخول، وإعدادات الاختبار لحزمة خطواته)، وأدواته"
+}
